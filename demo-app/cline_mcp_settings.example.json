@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "memory": {
+      "type": "streamableHttp",
+      "url": "http://localhost:8080/mcp/gdg-demo/",
+      "disabled": false
+    }
+  }
+}

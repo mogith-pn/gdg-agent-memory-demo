@@ -1,0 +1,72 @@
+name: deploy
+
+# Every push to main that touches the stack: build image -> pulumi up -> smoke test.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "infra/**"
+      - "hindsight-service/**"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:
+    inputs:
+      min_instances:
+        description: "Override min instances (1 = always warm, for talk day). Empty = use config."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-dev
+  cancel-in-progress: false # never interrupt a half-finished pulumi up
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45 # first run creates AlloyDB (~15-20 min)
+    env:
+      GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      GCP_REGION: ${{ vars.GCP_REGION }}
+      PULUMI_CONFIG_PASSPHRASE: ${{ secrets.PULUMI_CONFIG_PASSPHRASE }}
+      IMAGE_TAG: ${{ github.sha }}
+      MIN_INSTANCES: ${{ inputs.min_instances }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.DEPLOYER_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - uses: docker/setup-buildx-action@v3
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: curl -fsSL https://get.pulumi.com | sh && echo "$HOME/.pulumi/bin" >> "$GITHUB_PATH"
+
+      - name: Build and push image
+        run: make image
+
+      - name: Pulumi up
+        run: make deploy
+
+      - name: Read service URL
+        id: out
+        run: echo "url=$(cd infra && pulumi stack output url --stack dev)" >> "$GITHUB_OUTPUT"
+
+      - name: ID token for private Cloud Run
+        id: idtoken
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.DEPLOYER_SA }}
+          token_format: id_token
+          id_token_audience: ${{ steps.out.outputs.url }}
+          id_token_include_email: true
+
+      - name: Smoke test (retain -> recall)
+        env:
+          BASE_URL: ${{ steps.out.outputs.url }}
+          TOKEN: ${{ steps.idtoken.outputs.id_token }}
+        run: ./hindsight-service/scripts/smoke.sh

@@ -1,0 +1,5 @@
+encryptionsalt: v1:Lr0mbExqgp4uZsEP3I9Aog==:v1:XqZTLDrkRQYkQzRx:rlBGvh/+OBmEh9HBpwJd0n0rC58xVA==
+config:
+  gcp:project: project-934e2ca1-6839-4646-984
+  gcp:region: us-central1
+  gdg-demo-app:deployerSa: ""

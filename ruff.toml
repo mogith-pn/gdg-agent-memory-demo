@@ -1,0 +1,13 @@
+line-length = 120
+target-version = "py311"
+extend-exclude = ["infra/venv"]
+
+[lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[lint.isort]
+known-first-party = ["stack", "showtime"]
+
+[lint.per-file-ignores]
+# demo-app supports Python 3.9 (no datetime.UTC there)
+"demo-app/**" = ["UP017"]

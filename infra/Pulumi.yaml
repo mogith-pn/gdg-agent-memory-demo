@@ -1,0 +1,24 @@
+name: gdg-demo-app
+description: Agent memory demo - Hindsight on Cloud Run + AlloyDB (free trial) + Vertex AI
+runtime:
+  name: python
+  options:
+    toolchain: pip
+    virtualenv: venv
+config:
+  deployApp:
+    type: boolean
+    default: true
+    description: Set false (or env DEPLOY_APP=false) to remove only Cloud Run and keep AlloyDB.
+  minInstances:
+    type: integer
+    default: 0
+    description: 0 = scale to zero when idle (cheap). Set 1 on talk day (no cold start).
+  alloydbTrial:
+    type: boolean
+    default: true
+    description: Use the AlloyDB 30-day free trial cluster (one per project, ever).
+  deployerSa:
+    type: string
+    default: ""
+    description: CI service account email; gets run.invoker so CI can smoke-test.

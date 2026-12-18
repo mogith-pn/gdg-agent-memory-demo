@@ -1,0 +1,1 @@
+Follow AGENTS.md in this folder: call the `memory` MCP tool `recall` before starting a task, and `retain` only after tests pass.

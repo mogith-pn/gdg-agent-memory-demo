@@ -1,0 +1,51 @@
+name: destroy
+
+# Manual only. "app" removes Cloud Run and keeps AlloyDB (the next deploy brings it back).
+# "all" destroys the whole stack. The AlloyDB free trial cannot be re-created in this project.
+on:
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: "What to remove"
+        type: choice
+        options: [app, all]
+        default: app
+      confirm:
+        description: "Type 'destroy' to confirm"
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-dev
+  cancel-in-progress: false
+
+jobs:
+  destroy:
+    if: inputs.confirm == 'destroy'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      GCP_REGION: ${{ vars.GCP_REGION }}
+      PULUMI_CONFIG_PASSPHRASE: ${{ secrets.PULUMI_CONFIG_PASSPHRASE }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.DEPLOYER_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: curl -fsSL https://get.pulumi.com | sh && echo "$HOME/.pulumi/bin" >> "$GITHUB_PATH"
+
+      - name: Remove Cloud Run only
+        if: inputs.scope == 'app'
+        run: make down-app
+
+      - name: Destroy everything
+        if: inputs.scope == 'all'
+        run: make login deps && cd infra && pulumi destroy --stack dev --yes
