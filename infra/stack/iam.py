@@ -15,10 +15,10 @@ def runtime_service_account(project: str, db_secret: gcp.secretmanager.Secret) -
         role="roles/aiplatform.user",
         member=sa.email.apply(lambda e: f"serviceAccount:{e}"),
     )
-    access = gcp.secretmanager.SecretIamMember(
+    gcp.secretmanager.SecretIamMember(
         "hindsight-run-secret",
         secret_id=db_secret.id,
         role="roles/secretmanager.secretAccessor",
         member=sa.email.apply(lambda e: f"serviceAccount:{e}"),
     )
-    return sa, access
+    return sa

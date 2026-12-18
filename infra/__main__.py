@@ -24,12 +24,18 @@ image_tag = os.environ.get("IMAGE_TAG") or "latest"
 
 enabled = apis.enable(project)
 net = network.create(region, depends_on=enabled)
-db = alloydb.create(region, net, trial=cfg.get_bool("alloydbTrial", True))
+db = alloydb.create(
+    region,
+    net,
+    trial=cfg.get_bool("alloydbTrial", True),
+    public_ip=cfg.get_bool("alloydbPublicIp", False),
+)
+db_secret = secrets.db_url_secret(db.url, depends_on=enabled)
+runtime_sa = iam.runtime_service_account(project, db_secret)
 
 pulumi.export("alloydb_cluster", db.cluster.name)
 pulumi.export("alloydb_ip", db.instance.ip_address)
-db_secret, db_secret_version = secrets.db_url_secret(db.url, depends_on=enabled)
-runtime_sa, secret_access = iam.runtime_service_account(project, db_secret)
+
 if deploy_app:
     image = f"{region}-docker.pkg.dev/{project}/gdg-demo/hindsight:{image_tag}"
     svc = cloudrun.hindsight_service(
@@ -41,7 +47,6 @@ if deploy_app:
         runtime_sa=runtime_sa,
         db_secret=db_secret,
         deployer_sa=cfg.get("deployerSa") or "",
-        depends_on=[db_secret_version, secret_access]
     )
     pulumi.export("url", svc.uri)
     pulumi.export("image", image)

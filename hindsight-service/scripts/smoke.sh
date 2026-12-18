@@ -20,7 +20,7 @@ call() { # method path [json]
     curl -sS --fail-with-body -X "$1" "${auth[@]}" "${BASE_URL}$2"
   fi
 }
-# shellcheck disable=SC2329
+
 cleanup() { call DELETE "/v1/default/banks/${BANK}" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 

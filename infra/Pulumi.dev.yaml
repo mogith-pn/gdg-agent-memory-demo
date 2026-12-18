@@ -1,5 +1,6 @@
-encryptionsalt: v1:Lr0mbExqgp4uZsEP3I9Aog==:v1:XqZTLDrkRQYkQzRx:rlBGvh/+OBmEh9HBpwJd0n0rC58xVA==
+encryptionsalt: v1:mXdWd0yd9+tj2IkjYaq01g==:v1:EQpJrch2n98hz83i:FMTwRichdRJ9mbHlvVWD+royel/KEQ==
 config:
   gcp:project: project-934e2ca1-6839-4646-984
   gcp:region: us-central1
   gdg-demo-app:deployerSa: ""
+  gdg-demo-app:alloydbPublicIP: "true"

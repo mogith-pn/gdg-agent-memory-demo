@@ -1,0 +1,4 @@
+# Keep Unix line endings everywhere: bash scripts and the Makefile break with CRLF
+# (matters when the repo is cloned on Windows).
+* text=auto eol=lf
+*.png binary

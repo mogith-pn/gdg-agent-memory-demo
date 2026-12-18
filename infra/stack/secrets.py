@@ -14,5 +14,5 @@ def db_url_secret(url: pulumi.Output[str], depends_on: list) -> gcp.secretmanage
         deletion_protection=False,
         opts=pulumi.ResourceOptions(depends_on=depends_on),
     )
-    version = gcp.secretmanager.SecretVersion("hindsight-db-url-v", secret=secret.id, secret_data=url)
-    return secret, version
+    gcp.secretmanager.SecretVersion("hindsight-db-url-v", secret=secret.id, secret_data=url)
+    return secret

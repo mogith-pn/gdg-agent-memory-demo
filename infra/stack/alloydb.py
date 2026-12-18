@@ -23,7 +23,7 @@ class Database:
     url: pulumi.Output[str]
 
 
-def create(region: str, net: Network, trial: bool) -> Database:
+def create(region: str, net: Network, trial: bool, public_ip: bool = False) -> Database:
     # No special characters, so the password is safe inside a postgres:// URL.
     password = random.RandomPassword("alloydb-password", length=32, special=False)
 
@@ -47,6 +47,9 @@ def create(region: str, net: Network, trial: bool) -> Database:
         availability_type="ZONAL",
         # Trial clusters provision 8 vCPU; paid clusters can start at 2.
         machine_config=gcp.alloydb.InstanceMachineConfigArgs(cpu_count=8 if trial else 2),
+        # Public IP is ONLY for laptop debugging via the AlloyDB Auth Proxy (IAM + mTLS).
+        # No authorized networks are added, so raw psql to the public IP is refused.
+        network_config=gcp.alloydb.InstanceNetworkConfigArgs(enable_public_ip=True) if public_ip else None,
     )
 
     url = pulumi.Output.secret(

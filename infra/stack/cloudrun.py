@@ -12,7 +12,6 @@ import re
 from pathlib import Path
 
 import pulumi_gcp as gcp
-import pulumi
 
 from .network import Network
 
@@ -43,7 +42,6 @@ def hindsight_service(
     runtime_sa: gcp.serviceaccount.Account,
     db_secret: gcp.secretmanager.Secret,
     deployer_sa: str,
-    depends_on: str,
 ) -> V2.Service:
     envs = [V2.ServiceTemplateContainerEnvArgs(name=k, value=v) for k, v in _load_env(project, region).items()]
     envs.append(
@@ -63,7 +61,6 @@ def hindsight_service(
         location=region,
         ingress="INGRESS_TRAFFIC_ALL",  # reachable, but every call needs a Google identity token
         deletion_protection=False,
-        opts=pulumi.ResourceOptions(depends_on=depends_on),
         template=V2.ServiceTemplateArgs(
             service_account=runtime_sa.email,
             timeout="300s",

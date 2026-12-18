@@ -1,0 +1,8 @@
+# Overlay: use a Gemini API key (Google AI Studio, free tier) instead of Vertex AI.
+# Set GEMINI_API_KEY in .env. Free-tier prompts may be used by Google, so demo code only.
+services:
+  hindsight:
+    environment:
+      HINDSIGHT_API_LLM_PROVIDER: gemini
+      HINDSIGHT_API_LLM_API_KEY: ${GEMINI_API_KEY:?set GEMINI_API_KEY in .env}
+      HINDSIGHT_API_EMBEDDINGS_GEMINI_API_KEY: ${GEMINI_API_KEY}

@@ -18,6 +18,10 @@ config:
     type: boolean
     default: true
     description: Use the AlloyDB 30-day free trial cluster (one per project, ever).
+  alloydbPublicIp:
+    type: boolean
+    default: false
+    description: Allow laptop access via AlloyDB Auth Proxy (`make db-proxy`). Turn off after debugging.
   deployerSa:
     type: string
     default: ""

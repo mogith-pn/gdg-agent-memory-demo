@@ -59,3 +59,8 @@ After that, **push to `main`** and CI builds, deploys and smoke-tests automatica
 - The trial lasts 30 days, so create it ~2 weeks before the talk.
 - Embedding size (768) is locked after the first memory. To change it, destroy and recreate the DB.
 - New memories take ~20–45 s to become searchable.
+
+git checkout -- demo-app/src demo-app/tests
+Copy-Item demo-app\src\* ..\gdg-demo-control\src -Recurse -Force
+Copy-Item demo-app\tests\* ..\gdg-demo-control\tests -Recurse -Force
+

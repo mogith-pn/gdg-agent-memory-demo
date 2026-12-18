@@ -1,0 +1,46 @@
+# Local dev stack: same Hindsight image + settings as Cloud Run, Postgres+pgvector
+# instead of AlloyDB. Listens on http://localhost:8080 (same URL as `make proxy`),
+# so demo-app's MCP config and `make smoke` / `make reset` work unchanged.
+#
+#   make local-up       # Vertex AI via your gcloud login (default)
+#   make local-up LOCAL_LLM=gemini   # Gemini API key from Google AI Studio instead
+#   make local-down     # stop (keeps memories)   make local-wipe  # stop + delete memories
+name: gdg-demo-local
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: hindsight
+      POSTGRES_PASSWORD: localdev
+      POSTGRES_DB: hindsight
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hindsight -d hindsight"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  hindsight:
+    build: ../hindsight-service          # exact same Dockerfile CI deploys
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8888"
+    env_file:
+      - ../hindsight-service/hindsight.env
+    environment:
+      # Local overrides (win over hindsight.env)
+      HINDSIGHT_API_DATABASE_URL: postgresql://hindsight:localdev@db:5432/hindsight
+      HINDSIGHT_API_LLM_VERTEXAI_PROJECT_ID: ${GCP_PROJECT_ID:-set-GCP_PROJECT_ID-in-.env}
+      HINDSIGHT_API_LLM_VERTEXAI_REGION: ${GCP_REGION:-us-central1}
+      HINDSIGHT_API_WORKER_ID: local-worker-1
+      # Your `gcloud auth application-default login` credentials, read-only
+      GOOGLE_APPLICATION_CREDENTIALS: /home/hindsight/.config/gcloud/application_default_credentials.json
+    volumes:
+      - ${HOME}/.config/gcloud:/home/hindsight/.config/gcloud:ro
+
+volumes:
+  pgdata:

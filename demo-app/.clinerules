@@ -1,1 +1,1 @@
-Follow AGENTS.md in this folder: call the `memory` MCP tool `recall` before starting a task, and `retain` only after tests pass.
+Follow AGENTS.md in this folder: call the `memory` MCP tool `recall` (max_tokens 400, budget "mid") before starting a task, use only the 3-4 results clearly about the task, and call `retain` only after tests pass.

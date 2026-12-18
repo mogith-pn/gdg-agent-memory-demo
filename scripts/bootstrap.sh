@@ -10,7 +10,6 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 [[ -f .env ]] || { echo "Missing .env (copy .env.example)"; exit 1; }
-# shellcheck disable=SC1091
 set -a; source .env; set +a
 
 : "${GCP_PROJECT_ID:?set in .env}"
