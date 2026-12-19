@@ -1,18 +1,28 @@
 # Agent instructions
 
+## STRICT MEMORY RULES (NON-NEGOTIABLE)
 
-This repo has a team memory server (MCP server named `memory`, tools `recall` and `retain`).
+This repo relies on a team memory server (MCP server named `memory`, tools `recall` and `retain`). Business conventions, timezone settings, and past fixes exist ONLY in memory and are NOT documented in the codebase.
 
+1. **MANDATORY FIRST STEP — ALWAYS RECALL FIRST:**
+   - Before writing, modifying, or planning any code or fix, your **VERY FIRST tool call MUST be `recall`**.
+   - **DO NOT** make assumptions, guess conventions, or start editing files before executing `recall`.
+   - Always call `recall` with:
+     - `query`: A concise description of the task or bug symptom (e.g. "time zone conventions", "ticket booking times", "refund cut-off").
+     - `max_tokens`: 400
+     - `budget`: "mid"
+   - Filter memories: Select at most the 3–4 items directly relevant to the current task. Ignore unrelated entries and count duplicate facts once.
 
-1. **Before starting any task:** call `recall` with a short description of the task,
-  `max_tokens: 400` and `budget: "mid"`. Use only the 3-4 results clearly about
-  this task; ignore unrelated ones and count duplicates once.
-2. **After a fix is verified** (tests pass): call `retain` once with the lesson:
-  the symptom, the root cause, the fix, and the files involved. Write it so a
-  future session can reuse it without reading this conversation.
-3. Never retain guesses, failed attempts, secrets, or anything not verified.
+2. **TEST BEFORE RETAINING:**
+   - Run tests using: `python -m pytest -q`
+   - Verify all tests pass before completing the task.
 
-
-Run tests with: `python -m pytest -q`
+3. **MANDATORY RETAIN AFTER VERIFIED FIX:**
+   - Once (and only once) tests pass, call `retain` with the verified lesson:
+     - The symptom
+     - The root cause
+     - The fix and exact files involved
+   - Write clearly so future sessions can reuse it directly.
+   - **NEVER** retain unverified guesses, failed attempts, secrets, or temporary workarounds.
 
 

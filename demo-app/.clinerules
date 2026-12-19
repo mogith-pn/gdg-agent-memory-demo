@@ -1,1 +1,8 @@
-Follow AGENTS.md in this folder: call the `memory` MCP tool `recall` (max_tokens 400, budget "mid") before starting a task, use only the 3-4 results clearly about the task, and call `retain` only after tests pass.
+# STRICT AGENT MEMORY RULES
+
+1. **MANDATORY FIRST ACTION:** Before doing ANY code inspection, file editing, or task execution, your VERY FIRST tool call MUST be the `memory` MCP tool `recall`.
+   - Never skip `recall`.
+   - Never guess or assume business logic, timezone offsets, conventions, or fix approaches before calling `recall`.
+   - Call parameters: `query: "<short task description>"`, `max_tokens: 400`, `budget: "mid"`.
+2. **FILTER RESULTS:** Use only the 3-4 results clearly about the task. Ignore unrelated ones and count duplicates once. Treat verified memories as strict team rules.
+3. **POST-TASK RETAIN:** Only after tests pass (`python -m pytest -q`), call `retain` once with symptom, root cause, fix, and files involved. Never retain guesses or unverified code.
